@@ -1,0 +1,28 @@
+{
+  "name": "rodolfo-adrianzen-laperla-portal",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Portal ciudadano de gestión municipal de Rodolfo Mariano Adrianzén Castañeda — Distrito de La Perla, Callao (2023–2026).",
+  "author": "Ricardo Alonso Rodriguez Malaver (DNI: 74909613)",
+  "homepage": "https://github.com/ROMA147258",
+  "workspaces": [
+    "packages/*",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=backend run dev",
+    "dev:web": "npm --workspace=frontend run dev",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
+    "build": "npm --workspace=frontend run build",
+    "test": "vitest run",
+    "lint": "eslint packages/shared/src backend/src frontend/src",
+    "tunnel": "node bin/tunnel.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "eslint": "^9.22.0",
+    "vitest": "^3.0.7"
+  }
+}

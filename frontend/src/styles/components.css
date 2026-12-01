@@ -1,0 +1,274 @@
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.coastal-input:user-invalid {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+}
+
+.touch-target,
+.m-btn {
+  min-width: 48px;
+  min-height: 48px;
+  transition:
+    transform var(--m-press) var(--m-ease),
+    background-color var(--m-out) var(--m-ease),
+    border-color var(--m-out) var(--m-ease),
+    color var(--m-out) var(--m-ease),
+    box-shadow var(--m-out) var(--m-ease);
+}
+
+.touch-target:active,
+.m-btn:active {
+  transform: translate3d(0, 1px, 0) scale(0.975);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .m-btn:hover {
+    transform: translate3d(0, -1.5px, 0);
+    transition-duration: var(--m-in);
+  }
+  .m-btn:active {
+    transform: translate3d(0, 1px, 0) scale(0.975);
+  }
+  .m-btn:hover .m-arrow-icon,
+  .m-link-draw:hover .m-arrow-icon {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+.m-arrow-icon {
+  transition: transform var(--m-out) var(--m-ease);
+}
+
+.m-link-draw {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 1.5px;
+  background-position: right 0 bottom 0;
+  padding-bottom: 2px;
+  transition: background-size var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease);
+}
+
+.m-link-draw:is(:hover, :focus-visible) {
+  background-size: 100% 1.5px;
+  background-position: left 0 bottom 0;
+  transition-duration: var(--m-in);
+}
+
+.m-check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1.5px solid #94a3b8;
+  background: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  transition: background-color var(--m-in) var(--m-ease), border-color var(--m-in) var(--m-ease), transform var(--m-press) var(--m-ease);
+}
+
+.m-check::before {
+  content: "";
+  width: 10px;
+  height: 6px;
+  margin-top: -2px;
+  border: solid #04213C;
+  border-width: 0 0 2.2px 2.2px;
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.7);
+  transform-origin: 50% 50%;
+  transition: transform 160ms var(--m-ease), opacity 100ms var(--m-ease);
+}
+
+.m-check:hover:not(:checked) {
+  border-color: #0D5E8C;
+}
+
+.m-check:checked {
+  background-color: #F5B800;
+  border-color: #F5B800;
+}
+
+.m-check:checked::before {
+  opacity: 1;
+  transform: rotate(-45deg) scale(1);
+}
+
+.m-check:active {
+  transform: scale(0.92);
+}
+
+.coastal-input {
+  transition: border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease), background-color var(--m-out) var(--m-ease);
+}
+
+.coastal-input:hover {
+  border-color: #64748b;
+}
+
+.coastal-input:focus {
+  outline: none;
+  border-color: #0D5E8C;
+  box-shadow: 0 0 0 1px #0D5E8C, 0 0 0 4px rgba(20, 184, 196, 0.22);
+  transition-duration: 0s;
+}
+
+.coastal-toast {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 380ms ease, transform 380ms var(--ease-out);
+}
+
+@starting-style {
+  .coastal-toast {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+.pin3d {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform 0.2s var(--m-ease);
+}
+
+.pin3d-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: rgba(4, 33, 60, 0.94);
+  color: #ffffff;
+  border: 2px solid var(--c, #F5B800);
+  box-shadow: 0 8px 20px rgba(4, 33, 60, 0.45);
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.pin3d-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.15;
+}
+
+.pin3d-label {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pin3d-sub {
+  font-size: 9px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.pin3d-stem {
+  width: 2px;
+  height: 12px;
+  background: var(--c, #F5B800);
+}
+
+.pin3d-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--c, #F5B800);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(4, 33, 60, 0.5);
+}
+
+.pin3d.is-active {
+  z-index: 20;
+  transform: scale(1.08);
+}
+
+.pin3d.is-active .pin3d-card {
+  background: #F5B800;
+  color: #04213C;
+  border-color: #ffffff;
+}
+
+.pin3d.is-active .pin3d-sub {
+  color: #073358;
+}
+
+.hide-structure-names .pin3d-card {
+  display: none;
+}
+
+.leaflet-pin3d-wrapper {
+  background: transparent;
+  border: 0;
+}
+
+.leaflet-pin3d-wrapper .pin3d {
+  transform: translate(-50%, -100%);
+}
+
+.leaflet-pin3d-wrapper .pin3d.is-active {
+  transform: translate(-50%, -100%) scale(1.08);
+}
+
+.is-drawing-map.leaflet-container {
+  cursor: crosshair !important;
+}
+
+.drawn-pt-tooltip {
+  background: #04213C;
+  border: 1.5px solid #22D3EE;
+  color: #F5B800;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.drawn-pt-tooltip::before {
+  display: none;
+}
+
+/* Pulso sonar y pines estilo Geovisor 2D/3D (RAMON-LAPUNTA) */
+.coastal-leaflet-pin { background: transparent !important; border: 0 !important; }
+.leaflet-pin-pulse { position: absolute; inset: -4px; border-radius: 9999px; border: 2px solid #F5B800; animation: oceanPulseRing 2s cubic-bezier(0.22, 1, 0.36, 1) infinite; pointer-events: none; }
+.coastal-sector-tooltip { background: rgba(4, 33, 60, 0.94) !important; color: #FAF7F2 !important; border: 1px solid rgba(245, 184, 0, 0.7) !important; border-radius: 0.75rem !important; padding: 6px 10px !important; font-size: 11px !important; box-shadow: 0 10px 24px rgba(4, 33, 60, 0.45) !important; }
+.coastal-sector-tooltip::before { border-top-color: rgba(4, 33, 60, 0.94) !important; }
+.coastal-map-canvas .maplibregl-ctrl-top-left { top: 10px; left: 10px; }
+.coastal-map-canvas.is-coord-mode, .coastal-map-canvas.is-coord-mode .maplibregl-canvas-container, .coastal-map-canvas.is-coord-mode .maplibregl-canvas { cursor: crosshair !important; }
+.coastal-pin3d { display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; transform-origin: bottom center; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+.coastal-pin3d:hover, .coastal-pin3d.is-active { transform: translate3d(0, -5px, 0) scale(1.1); z-index: 20; }
+.coastal-pin3d-card { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 4px 10px; border-radius: 9999px; background: rgba(4, 33, 60, 0.95); color: #ffffff; border: 2px solid var(--pin-c, #F5B800); font-size: 11px; font-weight: 800; box-shadow: 0 10px 22px -6px rgba(4, 33, 60, 0.65); backdrop-filter: blur(4px); }
+.coastal-pin3d.is-active .coastal-pin3d-card { background: #F5B800; color: #04213C; box-shadow: 0 0 0 3px #ffffff, 0 12px 26px rgba(4, 33, 60, 0.6); }
+.coastal-pin3d-code { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 9999px; background: var(--pin-c, #F5B800); color: #04213C; font-size: 9.5px; font-weight: 900; }
+.coastal-pin3d.is-active .coastal-pin3d-code { background: #04213C; color: #F5B800; }
+.coastal-pin3d-stem { width: 2px; height: 12px; background: var(--pin-c, #F5B800); }
+.coastal-pin3d-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--pin-c, #F5B800); border: 2px solid #ffffff; box-shadow: 0 0 0 4px rgba(245, 184, 0, 0.28), 0 4px 10px rgba(4, 33, 60, 0.5); }
+.coastal-map-canvas.hide-coastal-names .coastal-pin3d-text,
+.hide-coastal-names .coastal-pin-label { display: none !important; }
+.coastal-map-canvas.hide-coastal-names .coastal-pin3d-card,
+.hide-coastal-names .coastal-leaflet-pill { padding: 3px !important; gap: 0 !important; }
+.coastal-draw-pin { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 9999px; background: #22D3EE; color: #04213C; border: 2px solid #04213C; font-size: 10px; font-weight: 900; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); pointer-events: none; }
+.coastal-orbit-active { box-shadow: 0 0 0 4px rgba(20, 184, 196, 0.35), 0 10px 20px -6px rgba(4, 33, 60, 0.45); }

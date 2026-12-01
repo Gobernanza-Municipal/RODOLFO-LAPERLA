@@ -1,0 +1,31 @@
+:root {
+  /* Regla 60-30-10 La Perla (Callao) + Contigo Callao */
+  --color-navy-deep: #04213C;
+  --color-navy-ocean: #073358;
+  --color-pacific-blue: #0D5E8C;
+  --color-sea-turquoise: #14B8C4;
+  --color-sea-foam: #E0F7FA;
+  --color-coastal-ivory: #FAF7F2;
+  --color-sand-soft: #F3ECE1;
+  --color-gold-accent: #F5B800;
+  --color-gold-hover: #E0A600;
+  --color-ink: #0B2239;
+  --color-ink-muted: #475569;
+  --radius-card: 1rem;
+  --shadow-coastal: 0 18px 40px -15px rgba(4, 33, 60, 0.25);
+
+  /* Motion Tokens (E:\GUIA\REPOSITORIOS skills-main + design-taste-frontend) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --m-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-panel: 200ms;
+  --m-slide: 240ms;
+  --m-image: 600ms;
+  --m-image-out: 400ms;
+}

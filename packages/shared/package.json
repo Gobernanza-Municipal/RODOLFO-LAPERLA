@@ -1,0 +1,10 @@
+{
+  "name": "@rodolfo-laperla/shared",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "type": "module",
+  "author": "Ricardo Alonso Rodriguez Malaver (DNI: 74909613)",
+  "dependencies": {
+    "zod": "^3.24.2"
+  }
+}
