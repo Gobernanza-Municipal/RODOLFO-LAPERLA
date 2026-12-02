@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MercatorCoordinate } from 'maplibre-gl';
-import { LA_PERLA_DISTRICT_BOUNDARY } from '@rodolfo-laperla/shared';
+import { LA_PERLA_CENTER, LA_PERLA_DISTRICT_BOUNDARY } from '@rodolfo-laperla/shared';
 import { pointInPolygon, extractMeshSurface, buildMergedGeometry, buildInstancedTrees } from './map.three.topo.geom.js';
+import { extractRoadsFromGltf } from './map.three.roads.js';
+import { buildRoadNetworkGeometries } from './map.three.roads.geom.js';
 
 const TOPO_TILES = [
   { id: 'topo-west', url: '/models/la-perla-topo-west.glb', originLat: -12.0740, originLng: -77.1275 },
@@ -40,20 +42,19 @@ function loadTileData(tile) {
     const mLng = 1 / (111320 * Math.cos((tile.originLat * Math.PI) / 180));
     loader.load(tile.url, (gltf) => {
       const buildings = [], greens = [];
-      const bRoot = gltf.scene.getObjectByName('TPX_Buildings');
-      const gRoot = gltf.scene.getObjectByName('TPX_GreenAreas');
-      bRoot?.traverse((obj) => {
+      gltf.scene.getObjectByName('TPX_Buildings')?.traverse((obj) => {
         if (!obj.isMesh) return;
-        const b = extractMeshSurface(obj, tile, mLat, mLng, LA_PERLA_DISTRICT_BOUNDARY, { zScale: 1.35, yBase: 0 });
+        const b = extractMeshSurface(obj, tile, mLat, mLng, LA_PERLA_DISTRICT_BOUNDARY, { zScale: 1.35, yBase: 0.25 });
         if (b) buildings.push(b);
       });
-      gRoot?.traverse((obj) => {
+      gltf.scene.getObjectByName('TPX_GreenAreas')?.traverse((obj) => {
         if (!obj.isMesh) return;
-        const g = extractMeshSurface(obj, tile, mLat, mLng, LA_PERLA_DISTRICT_BOUNDARY, { zScale: 0.25, yBase: 0.45 });
+        const g = extractMeshSurface(obj, tile, mLat, mLng, LA_PERLA_DISTRICT_BOUNDARY, { zScale: 0.25, yBase: 0.36 });
         if (g) greens.push(g);
       });
-      resolve({ buildings, greens, trees: extractTrees(gltf, tile, mLat, mLng) });
-    }, undefined, () => resolve({ buildings: [], greens: [], trees: [] }));
+      const roads = extractRoadsFromGltf(gltf, tile, LA_PERLA_CENTER[0], LA_PERLA_CENTER[1]);
+      resolve({ buildings, greens, trees: extractTrees(gltf, tile, mLat, mLng), roads });
+    }, undefined, () => resolve({ buildings: [], greens: [], trees: [], roads: [] }));
   });
   tileCache.set(tile.id, promise);
   return promise;
@@ -70,8 +71,12 @@ function buildExclusions(obras = []) {
 
 function createMaterials() {
   return {
-    building: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.72, metalness: 0.08, side: THREE.DoubleSide }),
+    building: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.74, metalness: 0.06, side: THREE.DoubleSide }),
     green: new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85, metalness: 0.02, side: THREE.DoubleSide }),
+    asphalt: new THREE.MeshStandardMaterial({ color: 0x263142, roughness: 0.88, metalness: 0.06, side: THREE.DoubleSide }),
+    sidewalk: new THREE.MeshStandardMaterial({ color: 0xd4dce6, roughness: 0.80, metalness: 0.04, side: THREE.DoubleSide }),
+    yellowLine: new THREE.MeshBasicMaterial({ color: 0xf5b800, side: THREE.DoubleSide }),
+    whiteLine: new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide }),
     trunk: new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 }),
     crown: new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.78 })
   };
@@ -83,7 +88,15 @@ function disposeTileMeshes(tile) {
   tile.mesh = null;
 }
 
-export function createTopoExportManager(rotX, onUpdated) {
+function addMeshIfGeo(tile, geo, mat) {
+  if (!geo) return;
+  const m = new THREE.Mesh(geo, mat);
+  m.frustumCulled = false;
+  tile.group.add(m);
+  tile.meshes.push(m);
+}
+
+export function createTopoExportManager(rotX, onUpdated, onRoadsLoaded) {
   const mats = createMaterials();
   const tiles = TOPO_TILES.map((t) => {
     const m = MercatorCoordinate.fromLngLat([t.originLng, t.originLat], 0);
@@ -98,15 +111,18 @@ export function createTopoExportManager(rotX, onUpdated) {
   const rebuildTile = (t) => {
     if (!t.data) return;
     disposeTileMeshes(t);
-    const bGeo = buildMergedGeometry(t.data.buildings, exclusions);
-    if (bGeo) { const m = new THREE.Mesh(bGeo, mats.building); m.frustumCulled = false; t.group.add(m); t.meshes.push(m); }
-    const gGeo = buildMergedGeometry(t.data.greens, exclusions);
-    if (gGeo) { const m = new THREE.Mesh(gGeo, mats.green); m.frustumCulled = false; t.group.add(m); t.meshes.push(m); }
+    const net = buildRoadNetworkGeometries(t.data.roads, t, exclusions);
+    addMeshIfGeo(t, net.asphalt, mats.asphalt);
+    addMeshIfGeo(t, net.yellow, mats.yellowLine);
+    addMeshIfGeo(t, net.white, mats.whiteLine);
+    addMeshIfGeo(t, net.sidewalk, mats.sidewalk);
+    addMeshIfGeo(t, buildMergedGeometry(t.data.greens, exclusions), mats.green);
+    addMeshIfGeo(t, buildMergedGeometry(t.data.buildings, exclusions, true), mats.building);
     buildInstancedTrees(t.data.trees, exclusions, mats).forEach((m) => { t.group.add(m); t.meshes.push(m); });
     t.mesh = t.meshes[0] || null;
   };
 
-  tiles.forEach((t) => loadTileData(t).then((data) => { t.data = data; rebuildTile(t); onUpdated?.(); }));
+  tiles.forEach((t) => loadTileData(t).then((data) => { t.data = data; rebuildTile(t); onRoadsLoaded?.(t.id, data.roads); onUpdated?.(); }));
   return {
     entries: tiles,
     setObras(obras) { exclusions = buildExclusions(obras); tiles.forEach(rebuildTile); onUpdated?.(); }

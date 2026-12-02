@@ -1,5 +1,11 @@
 import * as THREE from 'three';
 
+const HOUSE_PALETTE = [
+  [0.95, 0.93, 0.88], [0.91, 0.87, 0.80], [0.96, 0.97, 0.99],
+  [0.91, 0.82, 0.74], [0.85, 0.89, 0.93], [0.94, 0.90, 0.78],
+  [0.88, 0.91, 0.87], [0.92, 0.85, 0.78]
+];
+
 export function pointInPolygon(lat, lng, ring) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -23,12 +29,12 @@ export function isNearAnyObra(item, exclusions) {
 export function extractMeshSurface(mesh, tile, mLat, mLng, boundary, { zScale = 1, yBase = 0 } = {}) {
   const pos = mesh.geometry?.getAttribute?.('position');
   if (!pos || pos.count < 3) return null;
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < pos.count; i += 1) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     if (x < minX) minX = x; if (x > maxX) maxX = x;
     if (y < minY) minY = y; if (y > maxY) maxY = y;
-    if (z < minZ) minZ = z;
+    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
   }
   const lat = tile.originLat + ((minY + maxY) * 0.5) * mLat;
   const lng = tile.originLng + ((minX + maxX) * 0.5) * mLng;
@@ -41,10 +47,25 @@ export function extractMeshSurface(mesh, tile, mLat, mLng, boundary, { zScale = 
   }
   const idx = mesh.geometry.getIndex()?.array || null;
   const radius = Math.hypot(maxX - minX, maxY - minY) * 0.5;
-  return { lat, lng, radius, coords, idx, vCount: pos.count };
+  const height = Math.max(1, (maxZ - minZ) * zScale);
+  const seed = Math.abs(Math.round((minX + maxX) * 7 + (minY + maxY) * 13));
+  return { lat, lng, radius, height, seed, coords, idx, vCount: pos.count };
 }
 
-export function buildMergedGeometry(items, exclusions) {
+function writeBuildingColors(colors, b, vOff) {
+  const base = HOUSE_PALETTE[b.seed % HOUSE_PALETTE.length];
+  for (let i = 0; i < b.vCount; i += 1) {
+    const y = b.coords[i * 3 + 1];
+    const ratio = Math.min(1, y / b.height);
+    const shade = 0.78 + ratio * 0.24;
+    const o = (vOff + i) * 3;
+    colors[o] = Math.min(1, base[0] * shade);
+    colors[o + 1] = Math.min(1, base[1] * shade);
+    colors[o + 2] = Math.min(1, base[2] * shade);
+  }
+}
+
+export function buildMergedGeometry(items, exclusions, colored = false) {
   const kept = items.filter((b) => !isNearAnyObra(b, exclusions));
   let totalVerts = 0, totalIndices = 0;
   for (let i = 0; i < kept.length; i += 1) {
@@ -53,11 +74,13 @@ export function buildMergedGeometry(items, exclusions) {
   }
   if (!totalVerts || !totalIndices) return null;
   const positions = new Float32Array(totalVerts * 3);
+  const colors = colored ? new Float32Array(totalVerts * 3) : null;
   const indices = new Uint32Array(totalIndices);
   let vOff = 0, iOff = 0;
   for (let k = 0; k < kept.length; k += 1) {
     const b = kept[k];
     positions.set(b.coords, vOff * 3);
+    if (colors) writeBuildingColors(colors, b, vOff);
     const len = b.idx ? b.idx.length : b.vCount;
     for (let j = 0; j < len; j += 3) {
       indices[iOff++] = (b.idx ? b.idx[j] : j) + vOff;
@@ -68,6 +91,7 @@ export function buildMergedGeometry(items, exclusions) {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  if (colors) geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.setIndex(new THREE.BufferAttribute(indices, 1));
   geo.computeVertexNormals();
   return geo;
@@ -76,8 +100,8 @@ export function buildMergedGeometry(items, exclusions) {
 export function buildInstancedTrees(trees, exclusions, mats) {
   const kept = trees.filter((tr) => !isNearAnyObra(tr, exclusions));
   if (!kept.length) return [];
-  const trunkGeo = new THREE.CylinderGeometry(0.45, 0.7, 4.4, 6);
-  const crownGeo = new THREE.DodecahedronGeometry(3.4, 1);
+  const trunkGeo = new THREE.CylinderGeometry(0.42, 0.65, 4.2, 6);
+  const crownGeo = new THREE.DodecahedronGeometry(3.2, 1);
   const trunks = new THREE.InstancedMesh(trunkGeo, mats.trunk, kept.length);
   const crowns = new THREE.InstancedMesh(crownGeo, mats.crown, kept.length);
   const m = new THREE.Matrix4();
@@ -85,7 +109,7 @@ export function buildInstancedTrees(trees, exclusions, mats) {
     const { gx, gy } = kept[i];
     m.makeTranslation(gx, 2.2, -gy);
     trunks.setMatrixAt(i, m);
-    m.makeTranslation(gx, 6.2, -gy);
+    m.makeTranslation(gx, 6.0, -gy);
     crowns.setMatrixAt(i, m);
   }
   trunks.instanceMatrix.needsUpdate = true;

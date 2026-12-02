@@ -4,6 +4,7 @@ import { createPalette } from './map.three.parts.js';
 import { buildThreeObra } from './map.three.obras.js';
 import { createSkyEnvironment } from './map.three.env.js';
 import { createTopoExportManager } from './map.three.topo.js';
+import { createDistrictLifeSystem } from './map.three.life.js';
 
 function initThreeScene(map, gl) {
   const camera = new THREE.Camera();
@@ -65,6 +66,7 @@ function renderThreeFrame(st, gl, options) {
   const t = (performance.now() - st.startMs) / 1000;
   if (st.palette?.waterTex) st.palette.waterTex.offset.y = -(t * 0.24) % 1;
   for (let i = 0; i < st.anims.length; i += 1) st.anims[i](t);
+  st.lifeSystem?.update(t);
   const bw = gl.drawingBufferWidth, bh = gl.drawingBufferHeight;
   if (bw !== st.w || bh !== st.h) { st.w = bw; st.h = bh; st.renderer.setSize(bw, bh, false); }
   st.renderer.setViewport(0, 0, bw, bh);
@@ -74,16 +76,17 @@ function renderThreeFrame(st, gl, options) {
   for (let i = 0; i < topoEntries.length; i += 1) {
     if (topoEntries[i].mesh) renderGroupEntry(st, mapMat, topoEntries[i]);
   }
+  if (st.lifeSystem) renderGroupEntry(st, mapMat, st.lifeSystem);
   for (let i = 0; i < st.items.length; i += 1) {
     const it = st.items[i];
     if (it.lng < b.getWest() - 0.02 || it.lng > b.getEast() + 0.02 || it.lat < b.getSouth() - 0.02 || it.lat > b.getNorth() + 0.02) continue;
     renderGroupEntry(st, mapMat, it);
   }
-  if (st.anims.length && st.map.getZoom() >= 14.0) st.map.triggerRepaint();
+  if ((st.anims.length || st.lifeSystem) && st.map.getZoom() >= 13.0) st.map.triggerRepaint();
 }
 
 export function createThreeObrasLayer(initialObras = []) {
-  const st = { map: null, renderer: null, scene: null, camera: null, palette: null, topoManager: null, items: [], anims: [], pending: initialObras, w: 0, h: 0, namesVisible: true, startMs: performance.now() };
+  const st = { map: null, renderer: null, scene: null, camera: null, palette: null, topoManager: null, lifeSystem: null, items: [], anims: [], pending: initialObras, w: 0, h: 0, namesVisible: true, startMs: performance.now() };
   const rotX = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0), Math.PI / 2);
 
   const populate = (obras) => {
@@ -96,6 +99,7 @@ export function createThreeObrasLayer(initialObras = []) {
       if (entry) { st.scene.add(entry.group); st.items.push(entry); }
     });
     st.topoManager?.setObras(obras);
+    st.lifeSystem?.setObras(obras);
     st.map?.triggerRepaint();
   };
 
@@ -106,7 +110,9 @@ export function createThreeObrasLayer(initialObras = []) {
     onAdd(map, gl) {
       st.map = map;
       Object.assign(st, initThreeScene(map, gl));
-      st.topoManager = createTopoExportManager(rotX, () => st.map?.triggerRepaint());
+      st.lifeSystem = createDistrictLifeSystem(rotX, st.palette);
+      st.scene.add(st.lifeSystem.group);
+      st.topoManager = createTopoExportManager(rotX, () => st.map?.triggerRepaint(), (id, roads) => st.lifeSystem?.addTileRoads(id, roads));
       st.topoManager.entries.forEach((e) => st.scene.add(e.group));
       populate(st.pending);
     },

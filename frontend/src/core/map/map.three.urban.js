@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { addBox, addCyl, addLamp, addPerson, addAO } from './map.three.parts.js';
+import { addBox, addCyl, addTree, addLamp, addPerson, addAO } from './map.three.parts.js';
 import { addSculptedVehicle, addDetailedHouse, addPalmTree } from './map.three.details.js';
 
 export function buildEstadio(o, P, anims) {
