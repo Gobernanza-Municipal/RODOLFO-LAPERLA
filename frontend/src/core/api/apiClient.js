@@ -17,3 +17,14 @@ export async function submitContacto(payload) {
   if (!res.ok) throw new Error(json.error || 'No se pudo enviar tu mensaje.');
   return json.data;
 }
+
+export async function submitInvitacion(payload) {
+  const res = await fetch(`${API_BASE}/invitaciones`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || 'No se pudo enviar tu solicitud.');
+  return json.data;
+}

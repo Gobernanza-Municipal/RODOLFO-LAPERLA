@@ -26,3 +26,6 @@ export { contactoInputSchema } from './schemas/contacto.schema.js';
 export { ejeSchema, obraSchema, portalCollectionSchema } from './schemas/content.schema.js';
 export { sanitizeText } from './validators/sanitize.js';
 export { calculateReadingTime, debounce } from './utils/helpers.js';
+export { HOME_NAV, HOME_PORTADA, HOME_CONOCEME, HOME_MEDIOS, HOME_GALERIA, HOME_CONTACTO } from './constants/home.js';
+export { HOME_IMPACTO, HOME_OBRAS } from './constants/home.obras.js';
+export { invitacionInputSchema } from './schemas/invitacion.schema.js';

@@ -4,6 +4,7 @@ import { securityMiddleware, antiFingerprinting } from './core/middlewares/secur
 import { globalRateLimiter } from './core/middlewares/rateLimit.middleware.js';
 import { portalRoutes } from './modules/portal/index.js';
 import { contactoRoutes } from './modules/contacto/index.js';
+import { invitacionesRoutes } from './modules/invitaciones/index.js';
 
 export const app = express();
 
@@ -20,3 +21,4 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/portal', portalRoutes);
 app.use('/api/contacto', contactoRoutes);
+app.use('/api/invitaciones', invitacionesRoutes);

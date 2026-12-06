@@ -80,7 +80,7 @@ function bindScrollParallax() {
   };
 }
 
-export function useMotionFX() {
+export function useMotionFX(routeKey) {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -94,5 +94,5 @@ export function useMotionFX() {
       c1.forEach((fn) => fn());
       c2.forEach((fn) => fn());
     };
-  }, []);
+  }, [routeKey]);
 }

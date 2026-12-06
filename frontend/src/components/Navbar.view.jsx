@@ -4,7 +4,7 @@ import { ShareLinkButtonView } from './ShareLinkButton.view.jsx';
 
 const NAV_ITEMS = [
   { id: 'conoceme', href: '/#conoceme', label: 'Conóceme', isPage: false },
-  { id: 'impacto', href: '/#impacto', label: 'Impacto', isPage: false },
+  { id: 'impacto', href: '/#servicios', label: 'Impacto', isPage: false },
   { id: 'geovisor', href: '/geovisor', label: 'Geovisor', isPage: true },
   { id: 'infografias', href: '/infografias', label: 'Diagramas e Infografías', isPage: true },
   { id: 'legado', href: '/legado', label: 'Legado y Obras', isPage: true },
@@ -17,7 +17,7 @@ const MOBILE_NAV = [
   { id: 'geovisor', href: '/geovisor', label: 'Geovisor', Icon: MapPin },
   { id: 'infografias', href: '/infografias', label: 'Diagramas', Icon: BarChart3 },
   { id: 'legado', href: '/legado', label: 'Legado', Icon: Layers },
-  { id: 'hablemos', href: '/#hablemos', label: 'Hablemos', Icon: MessageCircle }
+  { id: 'hablemos', href: '/#contacto', label: 'Hablemos', Icon: MessageCircle }
 ];
 
 function DesktopNavLinks({ pathname, onNavigate }) {
@@ -45,7 +45,7 @@ function DesktopNavLinks({ pathname, onNavigate }) {
           </button>
         );
       })}
-      <button type="button" onClick={() => onNavigate('/#hablemos')} className="m-btn ml-1 inline-flex min-h-[38px] items-center rounded-full bg-[#F5B800] px-4 py-1.5 text-xs font-extrabold text-[#04213C] hover:bg-[#E0A600]">
+      <button type="button" onClick={() => onNavigate('/#contacto')} className="m-btn ml-1 inline-flex min-h-[38px] items-center rounded-full bg-[#F5B800] px-4 py-1.5 text-xs font-extrabold text-[#04213C] hover:bg-[#E0A600]">
         Hablemos
       </button>
       <div className="ml-1.5"><ShareLinkButtonView label="Compartir" variant="ghost" /></div>
